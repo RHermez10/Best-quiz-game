@@ -48,9 +48,10 @@ public class QuizGame {
             case 1:
                 for (Question sportQuestion : sport) {
                     System.out.println(sportQuestion.getQuestionText());
+                    String [] newListOfAnswers = sportQuestion.getAnswers();
                     for (int i = 0; i < sportQuestion.getAnswers().length; i++) {
-                        System.out.println((i + 1) + " " + sportQuestion.getAnswers()[i]);
-                    }
+                        System.out.println((i + 1) + " " + newListOfAnswers[i]);
+                    } 
                     int playersAnswer = scanner.nextInt();
                 }
 

@@ -1,5 +1,11 @@
+import java.util.Arrays;
+import java.util.Collections;
+
+
 public class Question {
 
+   
+   
     private Category category;
     private String questionText;
     private String[] answers;
@@ -24,8 +30,14 @@ public class Question {
 
     }
 
+    
+
     public String[] getAnswers() {
-        return answers;
+
+        String[] shuffledAnswers = answers.clone();
+        Collections.shuffle(Arrays.asList(shuffledAnswers));
+
+    return shuffledAnswers;
     }
 
     public String getCorrectAnswer() {
