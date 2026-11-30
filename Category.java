@@ -1,4 +1,3 @@
 enum Category {
-    SPORT,
-    GEOGRAPHY
+    SPORT, GEOGRAPHY
 }
