@@ -1,24 +1,19 @@
+import java.util.Arrays;
+import java.util.Collections;
 
 public class Question {
 
-    private String category;
+    private Category category;
     private String questionText;
     private String[] answers;
-    private int correctAnswer;
+    private String correctAnswer;
 
-    
-    public Question(String category, String questionText, String[] answers, int correctAnswer) {
+    public Question(Category category, String questionText, String[] answers, String correctAnswer) {
 
         this.category = category; // Sport eller Geografi
         this.questionText = questionText;
         this.answers = answers;
         this.correctAnswer = correctAnswer;
-    }
-
-    
-    public String getCategory() {
-        
-        return category;
     }
 
     public String getQuestionText() {
@@ -28,24 +23,21 @@ public class Question {
     }
 
     public String[] getAnswers() {
-
         return answers;
-
     }
 
-    public int getCorrectAnswer() {
-
-        return correctAnswer;
-
+    public Category getCategory() {
+        return category;
     }
 
-    public boolean isCorrect(int selectedAnswer) {
+    // shuffle the answer alternatives
+    public void shuffleAnswers() {
+        Collections.shuffle(Arrays.asList(answers));
+    }
 
-        if (selectedAnswer == correctAnswer){
-            return true;
-        }
-            return false;
-        
+    // check the selected answer
+    public boolean isCorrect(String selectedAnswer) {
+        return correctAnswer.equals(selectedAnswer);
     }
 
 }
