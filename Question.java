@@ -1,11 +1,8 @@
 import java.util.Arrays;
 import java.util.Collections;
 
-
 public class Question {
 
-   
-   
     private Category category;
     private String questionText;
     private String[] answers;
@@ -19,40 +16,28 @@ public class Question {
         this.correctAnswer = correctAnswer;
     }
 
-    public Category getCategory() {
-
-        return category;
-    }
-
     public String getQuestionText() {
 
         return questionText;
 
     }
 
-    
-
     public String[] getAnswers() {
-
-        String[] shuffledAnswers = answers.clone();
-        Collections.shuffle(Arrays.asList(shuffledAnswers));
-
-    return shuffledAnswers;
+        return answers;
     }
 
-    public String getCorrectAnswer() {
-
-        return correctAnswer;
-
+    public Category getCategory() {
+        return category;
     }
 
-    // public boolean isCorrect(int selectedAnswer) {
+    // shuffle the answer alternatives
+    public void shuffleAnswers() {
+        Collections.shuffle(Arrays.asList(answers));
+    }
 
-    // if (selectedAnswer == correctAnswer) {
-    // return true;
-    // }
-    // return false;
-
-    // }
+    // check the selected answer
+    public boolean isCorrect(String selectedAnswer) {
+        return correctAnswer.equals(selectedAnswer);
+    }
 
 }

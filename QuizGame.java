@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.util.InputMismatchException;
 
 public class QuizGame {
     public static void main(String[] args) {
@@ -8,12 +9,11 @@ public class QuizGame {
                         new String[] { "Argentina", "Spanien", "Brasilien" }, "Spanien"),
 
                 new Question(Category.SPORT, "Vilket landslag spelar Messi?",
-                        new String[] { "Sverige", "Italien", "Argnetina" }, "Argentina"),
+                        new String[] { "Sverige", "Italien", "Argentina" }, "Argentina"),
 
                 new Question(Category.SPORT, "I vilken sport använder man en puck?",
-                        new String[] { "Handboll", "Tennis", "Ishockey" }, "Ishockey")
+                        new String[] { "Handboll", "Tennis", "Ishockey" }, "Ishockey"),
         };
-
         Question[] geography = {
                 new Question(Category.GEOGRAPHY, "Vilket är världens största land till ytan?",
                         new String[] { "Ryssland", "Kina", "USA" }, "Ryssland"),
@@ -21,57 +21,107 @@ public class QuizGame {
                 new Question(Category.GEOGRAPHY, "Vad heter huvudstaden i Australien?",
                         new String[] { "Sydney", "Canberra", "Perth" }, "Canberra"),
 
-                new Question(Category.GEOGRAPHY,
-                        "Vilken flod är längst i världen enligt det vanligaste geografiska mättningen?",
-                        new String[] { "Nilen", "Amazonas", "Mississipippi" }, "Nilen")
+                new Question(Category.GEOGRAPHY, "Vilken flod är längst i världen?",
+                        new String[] { "Nilen", "Amazonas", "Mississippi" }, "Nilen")
         };
 
         Scanner scanner = new Scanner(System.in);
 
-        System.out.println("Welcome to the Quiz game!\n");
-        System.out.println(
-                "You will get to choose between a specific category or choose all categories.\nIn each category you will get 3 multiple-choice questions. Each question has 3 alternatives; only 1 of them is correct.\nAnswer by typing 1,2 or 3.\nIf your answer is correct you will get 1 point. The goal is to collect as many points as you can.");
-
+        welcomeAndInstructions();
         System.out.println("Enter your name to get started!");
 
         Player player = new Player(scanner.nextLine());
 
         System.out.println("Welcome " + player.getName() + " Choose a category or play all categories.");
-
         System.out.println("1. Sport");
         System.out.println("2. Geography");
         System.out.println("3. Both categories");
 
-        int choosenCategory = scanner.nextInt();
+        int chosenCategory = getValidAnswer(scanner);
+        int totalQuestions = 0;
 
-        switch (choosenCategory) {
+        switch (chosenCategory) {
+
             case 1:
-                for (Question sportQuestion : sport) {
-                    System.out.println(sportQuestion.getQuestionText());
-                    String [] newListOfAnswers = sportQuestion.getAnswers();
-                    for (int i = 0; i < sportQuestion.getAnswers().length; i++) {
-                        System.out.println((i + 1) + " " + newListOfAnswers[i]);
-                    } 
-                    int playersAnswer = scanner.nextInt();
-                }
 
+                totalQuestions = sport.length;
+                playQuestions(sport, player, scanner);
                 break;
+
             case 2:
-                for (Question geographyQuestion : geography) {
 
-                    System.out.println(geographyQuestion.getQuestionText());
-                }
+                totalQuestions = geography.length;
+                playQuestions(geography, player, scanner);
+
                 break;
+
             case 3:
+                totalQuestions = sport.length + geography.length;
+                playQuestions(sport, player, scanner);
+                playQuestions(geography, player, scanner);
+
                 break;
-            default:
-                ;
+
         }
 
         // När spelet är slut visa resultat
-        System.out.println("Game finished");
-        System.out.println("Result: " + "name: ");
-        System.out.println("points: " + "" + "total correct answers ");
+        System.out.println("|-------------|Game finished|-------------|");
+        System.out.println(player.getName() + ", you answered "
+                + player.getPoints() + " out of " + totalQuestions
+                + " questions correctly!");
+        scanner.close();
     }
 
+    static void welcomeAndInstructions() {
+        System.out.println("Welcome to the Quiz game!\n");
+        System.out.println("Choose one or both categories.");
+        System.out.println("Each category contains 3 questions.");
+        System.out.println("Each question has 3 alternatives.");
+        System.out.println("Answer by typing 1, 2 or 3.");
+        System.out.println("Each correct answer gives 1 point.");
+        System.out.println("Collect as many points as possible!\n");
+    }
+
+    static int getValidAnswer(Scanner scanner) {
+
+        int playerAnswer = 0;
+
+        do {
+            try {
+                playerAnswer = scanner.nextInt();
+
+                if (playerAnswer < 1 || playerAnswer > 3) {
+                    System.out.println("Invalid answer. Please type 1, 2 or 3.");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                scanner.next();
+            }
+        } while (playerAnswer < 1 || playerAnswer > 3);
+
+        return playerAnswer;
+    }
+
+    static void playQuestions(Question[] questions, Player player,
+            Scanner scanner) {
+
+        for (Question question : questions) {
+            question.shuffleAnswers();
+
+            System.out.println(question.getQuestionText());
+
+            for (int i = 0; i < question.getAnswers().length; i++) {
+                System.out.println((i + 1) + " " + question.getAnswers()[i]);
+            }
+
+            int playerAnswer = getValidAnswer(scanner);
+
+            String selectedAnswer = question.getAnswers()[playerAnswer - 1];
+
+            if (question.isCorrect(selectedAnswer)) {
+                player.addCorrectAnswer();
+            }
+        }
+
+    }
 }
