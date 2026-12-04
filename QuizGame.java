@@ -2,27 +2,30 @@ import java.util.Scanner;
 import java.util.InputMismatchException;
 
 public class QuizGame {
+    
     public static void main(String[] args) {
 
         Question[] sport = {
-                new Question(Category.SPORT, "Vilket land vann VM 2026?",
-                        new String[] { "Argentina", "Spanien", "Brasilien" }, "Spanien"),
+                new Question(Category.SPORT, "Which country won the 2026 World Cup??",
+                        new String[] { "Argentina", "Spain", "Brazil" }, "Spain"),
 
-                new Question(Category.SPORT, "Vilket landslag spelar Messi?",
-                        new String[] { "Sverige", "Italien", "Argentina" }, "Argentina"),
+                new Question(Category.SPORT, "Which national team does Messi play for?",
+                        new String[] { "Sweden", "Italy", "Argentina" }, "Argentina"),
 
-                new Question(Category.SPORT, "I vilken sport använder man en puck?",
-                        new String[] { "Handboll", "Tennis", "Ishockey" }, "Ishockey"),
+                new Question(Category.SPORT, "In which sport is a puck used?",
+                        new String[] { "Handball", "Tennis", "Ice hockey" }, "Ice hockey")
         };
-        Question[] geography = {
-                new Question(Category.GEOGRAPHY, "Vilket är världens största land till ytan?",
-                        new String[] { "Ryssland", "Kina", "USA" }, "Ryssland"),
 
-                new Question(Category.GEOGRAPHY, "Vad heter huvudstaden i Australien?",
+        Question[] geography = {
+                new Question(Category.GEOGRAPHY, "Which is the world's largest country by surface area?",
+                        new String[] {  "Russia", "China", "USA" }, "Russia"),
+
+                new Question(Category.GEOGRAPHY, "What is the capital of Australia?",
                         new String[] { "Sydney", "Canberra", "Perth" }, "Canberra"),
 
-                new Question(Category.GEOGRAPHY, "Vilken flod är längst i världen?",
-                        new String[] { "Nilen", "Amazonas", "Mississippi" }, "Nilen")
+                new Question(Category.GEOGRAPHY,
+                        "Which river is the longest in the world according to the most common geographical measurement?",
+                        new String[] { "The Nile", "The Amazon", "The Mississippi" }, "The Nile")
         };
 
         Scanner scanner = new Scanner(System.in);
@@ -32,7 +35,7 @@ public class QuizGame {
 
         Player player = new Player(scanner.nextLine());
 
-        System.out.println("Welcome " + player.getName() + " Choose a category or play all categories.");
+        System.out.println("\nWelcome " + player.getName() + "! Choose a category or play all categories.");
         System.out.println("1. Sport");
         System.out.println("2. Geography");
         System.out.println("3. Both categories");
@@ -40,12 +43,39 @@ public class QuizGame {
         int chosenCategory = getValidAnswer(scanner);
         int totalQuestions = 0;
 
+        System.out.println("\nChoose how you define yourself by inserting 1 or 2: \n1. Beginner (1 point for each correct answer)\n2. Expert (your score will be calculated based on elapsed time)");
+
+        int scoringMethod = scanner.nextInt();
+        
+
+        switch (scoringMethod) {
+            
+            case 1:
+                player.setIsExpert(false);;
+                System.out.println("\nYou have chosen to play as a Beginer! \n ");
+
+                break;
+
+            case 2:
+                player.setIsExpert(true);   
+                System.out.println("\nYou have chosen toplay as an Expert!\n - You get 5 points if you answer the question in 3 seconds \n - You get 2 points if you answer the question in 10 seconds \n - You get 1 point if you answer the question in 15 seconds, otherwise no point!\n");
+               
+                break;
+        
+            default:
+                System.out.println("Your input is not valid!");
+                break;
+        }
+
+
+
         switch (chosenCategory) {
 
             case 1:
 
                 totalQuestions = sport.length;
                 playQuestions(sport, player, scanner);
+        
                 break;
 
             case 2:
@@ -58,6 +88,10 @@ public class QuizGame {
             case 3:
                 totalQuestions = sport.length + geography.length;
                 playQuestions(sport, player, scanner);
+                System.out.println("\nYou have answered all the questions in this category!\n");
+                System.out.println("\nIf you are ready for next category, please press Enter.");
+                scanner.nextLine(); // Consume the newline character
+                scanner.nextLine(); // Wait for the user to press Enter
                 playQuestions(geography, player, scanner);
 
                 break;
@@ -65,20 +99,22 @@ public class QuizGame {
         }
 
         // När spelet är slut visa resultat
-        System.out.println("|-------------|Game finished|-------------|");
-        System.out.println(player.getName() + ", you answered "
-                + player.getPoints() + " out of " + totalQuestions
-                + " questions correctly!");
+        System.out.println("|-------------|Game finished|-------------|\n");
+        System.out.println(player.getName() + ", from " + totalQuestions + " questions, you have correctly answered to " + player.getNumberOfCorrectAnswers() + " of them. Therefore, you got " + player.getPoints() + " points.\n");
+        if (player.getIsExpert()==true) {
+
+            System.out.println("You answered them in " + player.getTotalTime() + " seconds.\n");
+        }
         scanner.close();
     }
 
     static void welcomeAndInstructions() {
-        System.out.println("Welcome to the Quiz game!\n");
+        System.out.println("\nWelcome to the Quiz game!\n");
         System.out.println("Choose one or both categories.");
         System.out.println("Each category contains 3 questions.");
         System.out.println("Each question has 3 alternatives.");
         System.out.println("Answer by typing 1, 2 or 3.");
-        System.out.println("Each correct answer gives 1 point.");
+        //System.out.println("Each correct answer gives 1 point.");
         System.out.println("Collect as many points as possible!\n");
     }
 
@@ -102,10 +138,24 @@ public class QuizGame {
         return playerAnswer;
     }
 
-    static void playQuestions(Question[] questions, Player player,
-            Scanner scanner) {
+    public static long elapsedTimeCalculator(long startTime, long endTime) {
 
-        for (Question question : questions) {
+        
+        long elapsedTime = (endTime - startTime) / 1_000_000_000;
+        
+        return elapsedTime;
+    }   
+
+
+    public static void playQuestions(Question[] questions, Player player, Scanner scanner) {
+
+        long startTime;
+        long endTime;
+        int questionIndex = 0;
+
+        for (Question question : questions) { 
+
+            questionIndex++;
             question.shuffleAnswers();
 
             System.out.println(question.getQuestionText());
@@ -113,15 +163,47 @@ public class QuizGame {
             for (int i = 0; i < question.getAnswers().length; i++) {
                 System.out.println((i + 1) + " " + question.getAnswers()[i]);
             }
-
+            startTime = System.nanoTime();
             int playerAnswer = getValidAnswer(scanner);
+            endTime = System.nanoTime();
+            
 
             String selectedAnswer = question.getAnswers()[playerAnswer - 1];
 
+            // If the player answer the question correctly, based on type of player (Begineer or Expert) respective points will be added
             if (question.isCorrect(selectedAnswer)) {
-                player.addCorrectAnswer();
-            }
+               
+              if(player.getIsExpert() == true){ // If the player is an Expert, Here we control Elapsed time and respective points for Expert player
+
+                            player.addPoints(player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)));
+                            player.setNumberofCorrectAnswers();
+                            player.addTotalTime(elapsedTimeCalculator(startTime, endTime));
+                            System.out.println("\nYou answered this question in "+ elapsedTimeCalculator(startTime, endTime) +" seconds and therfore you got "+ player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)) +" point(s)!\n");
+                            //answerTime[questionIndex] = elapsedTimeCalculator(startTime, endTime);
+
+                            if(questionIndex < questions.length){ // If the player has not answered all the questions in this category, then we will ask if he/she is ready for next question{
+                                System.out.println("\nIf you are ready for next question, please press Enter.");
+                                scanner.nextLine(); // Consume the newline character
+                                scanner.nextLine(); // Wait for the user to press Enter 
+                            } else {
+                                    System.out.println("\nYou have answered all the questions in this category!\n");
+                            }
+                            
+                           
+            } else if(player.getIsExpert() == false){ // If the player is a Beginner, Here we add 1 point for each correct answer 
+                            
+                            player.addPoints(1);
+                            player.setNumberofCorrectAnswers();
+                            System.out.println("\nNice! You got one point!\n");
+                        }   
+
+            }else {
+                        System.out.println("\nYour asnwer was wrong! The correct answer was: " + question.getCorrectAnswer()+ "\n");
+                    }
+
+
         }
 
     }
+
 }
