@@ -99,11 +99,14 @@ public class QuizGame {
         }
 
         // När spelet är slut visa resultat
-        System.out.println("|-------------|Game finished|-------------|\n");
-        System.out.println(player.getName() + ", from " + totalQuestions + " questions, you have correctly answered to " + player.getNumberOfCorrectAnswers() + " of them. Therefore, you got " + player.getPoints() + " points.\n");
+        System.out.println("\n|-------------|Game finished|-------------|\n");
+        System.out.println(player.getName() + ", from " + totalQuestions + " questions, you have correctly answered to " + player.getNumberOfCorrectAnswers() + " of them ("+ Math.round((double) player.getNumberOfCorrectAnswers() / totalQuestions * 100) + "%). You got " + player.getPoints() + " points.\n");
         if (player.getIsExpert()==true) {
 
-            System.out.println("You answered them in " + player.getTotalTime() + " seconds.\n");
+            System.out.println("You spent " + player.getTotalTime() + " seconds for answering all of those questions.\n");
+            System.out.println("Your best answering time was: " + player.getAnsweringTime().stream().filter(time -> time > 0).min(Long::compare).orElse(0L) + " seconds"); 
+            System.out.println("Your worst answering time was: " +player.getAnsweringTime().stream().filter(time -> time > 0) .max(Long::compare).orElse(0L) + " seconds."); 
+            System.out.println("The average of your answering times was: " + player.getAnsweringTime().stream() .filter(time -> time > 0) .mapToLong(Long::longValue).average() .orElse(0.0) + " seconds.\n");
         }
         scanner.close();
     }
@@ -146,12 +149,12 @@ public class QuizGame {
         return elapsedTime;
     }   
 
-
+public static int questionIndex=0;
     public static void playQuestions(Question[] questions, Player player, Scanner scanner) {
 
         long startTime;
         long endTime;
-        int questionIndex = 0;
+        //int questionIndex;
 
         for (Question question : questions) { 
 
@@ -179,18 +182,20 @@ public class QuizGame {
                             player.setNumberofCorrectAnswers();
                             player.addTotalTime(elapsedTimeCalculator(startTime, endTime));
                             System.out.println("\nYou answered this question in "+ elapsedTimeCalculator(startTime, endTime) +" seconds and therfore you got "+ player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)) +" point(s)!\n");
-                            //answerTime[questionIndex] = elapsedTimeCalculator(startTime, endTime);
+                            player.setAnsweringTime(questionIndex, elapsedTimeCalculator(startTime, endTime));
 
                             if(questionIndex < questions.length){ // If the player has not answered all the questions in this category, then we will ask if he/she is ready for next question{
                                 System.out.println("\nIf you are ready for next question, please press Enter.");
                                 scanner.nextLine(); // Consume the newline character
                                 scanner.nextLine(); // Wait for the user to press Enter 
                             } else {
-                                    System.out.println("\nYou have answered all the questions in this category!\n");
+                                System.out.println("\nYou have answered all the questions in this category!\n");
+                                //System.out.println(player.getAnsweringTime());
+                                
                             }
                             
                            
-            } else if(player.getIsExpert() == false){ // If the player is a Beginner, Here we add 1 point for each correct answer 
+                } else if(player.getIsExpert() == false){ // If the player is a Beginner, Here we add 1 point for each correct answer 
                             
                             player.addPoints(1);
                             player.setNumberofCorrectAnswers();
@@ -200,10 +205,12 @@ public class QuizGame {
             }else {
                         System.out.println("\nYour asnwer was wrong! The correct answer was: " + question.getCorrectAnswer()+ "\n");
                     }
+        
 
 
         }
 
     }
+    
+    }
 
-}

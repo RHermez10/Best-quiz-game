@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 
 public class Player {
 
@@ -7,11 +8,13 @@ public class Player {
     private boolean isExpert;
     private int numberOfCorrectAnswers;
     private long totalTime;
+    private ArrayList<Long> answeringTime;
 
     public Player(String name) {
         this.name = name;
         this.points = 0;
         this.isExpert = false;
+        this.answeringTime = new ArrayList<>();
         this.numberOfCorrectAnswers = 0;
     }
 
@@ -76,5 +79,16 @@ public class Player {
         return totalTime;
     }
 
+    public void setAnsweringTime(int eventIndex, long elapsedTime) {
+        // Ensure the list is large enough to hold the elapsed time at the specified index
+        while (answeringTime.size() <= eventIndex) {
+            answeringTime.add(0L); // Add default value (0L) for uninitialized indices
+        }
+        answeringTime.set(eventIndex-1, elapsedTime);
+    }
+
+    public ArrayList<Long> getAnsweringTime() {
+        return answeringTime;
+    }
 
 }
