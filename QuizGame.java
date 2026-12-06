@@ -4,8 +4,8 @@ import java.util.InputMismatchException;
 public class QuizGame {
     
     public static void main(String[] args) {
-
-        Question[] sport = {
+        // Define questions for Sport category
+        Question[] sport = { 
                 new Question(Category.SPORT, "Which country won the 2026 World Cup??",
                         new String[] { "Argentina", "Spain", "Brazil" }, "Spain"),
 
@@ -16,6 +16,7 @@ public class QuizGame {
                         new String[] { "Handball", "Tennis", "Ice hockey" }, "Ice hockey")
         };
 
+        // Define questions for Geography category
         Question[] geography = {
                 new Question(Category.GEOGRAPHY, "Which is the world's largest country by surface area?",
                         new String[] {  "Russia", "China", "USA" }, "Russia"),
@@ -47,7 +48,7 @@ public class QuizGame {
 
         int scoringMethod = scanner.nextInt();
         
-
+        // Set the player's expertise level according to the chosen scoring method
         switch (scoringMethod) {
             
             case 1:
@@ -68,7 +69,8 @@ public class QuizGame {
         }
 
 
-
+        // Switch statement to select category of questions
+    
         switch (chosenCategory) {
 
             case 1:
@@ -111,6 +113,7 @@ public class QuizGame {
         scanner.close();
     }
 
+    // Method to display welcome message and instructions
     static void welcomeAndInstructions() {
         System.out.println("\nWelcome to the Quiz game!\n");
         System.out.println("Choose one or both categories.");
@@ -121,6 +124,7 @@ public class QuizGame {
         System.out.println("Collect as many points as possible!\n");
     }
 
+    // Method to control if the player has entered a valid answer or not
     static int getValidAnswer(Scanner scanner) {
 
         int playerAnswer = 0;
@@ -141,6 +145,7 @@ public class QuizGame {
         return playerAnswer;
     }
 
+    // Method to calculate elapsed time in seconds
     public static long elapsedTimeCalculator(long startTime, long endTime) {
 
         
@@ -149,7 +154,7 @@ public class QuizGame {
         return elapsedTime;
     }   
 
-public static int questionIndex=0;
+    public static int questionIndex=0;
     public static void playQuestions(Question[] questions, Player player, Scanner scanner) {
 
         long startTime;
@@ -194,8 +199,8 @@ public static int questionIndex=0;
                                 
                             }
                             
-                           
-                } else if(player.getIsExpert() == false){ // If the player is a Beginner, Here we add 1 point for each correct answer 
+                // If the player is a Beginner, Here we add 1 point for each correct answer          
+                } else if(player.getIsExpert() == false){ 
                             
                             player.addPoints(1);
                             player.setNumberofCorrectAnswers();
