@@ -2,7 +2,7 @@ import java.util.Scanner;
 import java.util.InputMismatchException;
 
 public class QuizGame {
-    
+    public static int totalQuestions = 0;
     public static void main(String[] args) {
         // Define questions for Sport category
         Question[] sport = { 
@@ -42,7 +42,7 @@ public class QuizGame {
         System.out.println("3. Both categories");
 
         int chosenCategory = getValidAnswer(scanner);
-        int totalQuestions = 0;
+        
 
         System.out.println("\nChoose how you define yourself by inserting 1 or 2: \n1. Beginner (1 point for each correct answer)\n2. Expert (your score will be calculated based on elapsed time)");
 
@@ -59,7 +59,7 @@ public class QuizGame {
 
             case 2:
                 player.setIsExpert(true);   
-                System.out.println("\nYou have chosen toplay as an Expert!\n - You get 5 points if you answer the question in 3 seconds \n - You get 2 points if you answer the question in 10 seconds \n - You get 1 point if you answer the question in 15 seconds, otherwise no point!\n");
+                System.out.println("\nYou have chosen to play as an Expert!\n - You get 5 points if you answer the question in 3 seconds \n - You get 2 points if you answer the question in 10 seconds \n - You get 1 point if you answer the question in 15 seconds, otherwise no point!\n");
                
                 break;
         
@@ -70,7 +70,7 @@ public class QuizGame {
 
 
         // Switch statement to select category of questions
-    
+        
         switch (chosenCategory) {
 
             case 1:
@@ -91,7 +91,6 @@ public class QuizGame {
                 totalQuestions = sport.length + geography.length;
                 playQuestions(sport, player, scanner);
                 System.out.println("\nYou have answered all the questions in this category!\n");
-                System.out.println("\nIf you are ready for next category, please press Enter.");
                 scanner.nextLine(); // Consume the newline character
                 scanner.nextLine(); // Wait for the user to press Enter
                 playQuestions(geography, player, scanner);
@@ -103,16 +102,16 @@ public class QuizGame {
         // När spelet är slut visa resultat
         System.out.println("\n|-------------|Game finished|-------------|\n");
         System.out.println(player.getName() + ", from " + totalQuestions + " questions, you have correctly answered to " + player.getNumberOfCorrectAnswers() + " of them ("+ Math.round((double) player.getNumberOfCorrectAnswers() / totalQuestions * 100) + "%). You got " + player.getPoints() + " points.\n");
-        if (player.getIsExpert()==true) {
+        //if (player.getIsExpert()==true) {
 
             System.out.println("You spent " + player.getTotalTime() + " seconds for answering all of those questions.\n");
-            System.out.println("Your best answering time was: " + player.getAnsweringTime().stream().filter(time -> time > 0).min(Long::compare).orElse(0L) + " seconds"); 
+            System.out.println("Your best answering time was: " + player.getAnsweringTime().stream().filter(time -> time > 0).min(Long::compare).orElse(0L) + " second(s)"); 
             System.out.println("Your worst answering time was: " +player.getAnsweringTime().stream().filter(time -> time > 0) .max(Long::compare).orElse(0L) + " seconds."); 
-            System.out.println("The average of your answering times was: " + player.getAnsweringTime().stream() .filter(time -> time > 0) .mapToLong(Long::longValue).average() .orElse(0.0) + " seconds.\n");
-        }
+            System.out.println("The average of your answering times was: " + (double) Math.round(player.getAnsweringTime().stream() .filter(time -> time > 0) .mapToLong(Long::longValue).average() .orElse(0.0)*100)/100 + " seconds.\n");
+        //}
         scanner.close();
     }
-
+    
     // Method to display welcome message and instructions
     static void welcomeAndInstructions() {
         System.out.println("\nWelcome to the Quiz game!\n");
@@ -123,6 +122,8 @@ public class QuizGame {
         //System.out.println("Each correct answer gives 1 point.");
         System.out.println("Collect as many points as possible!\n");
     }
+
+
 
     // Method to control if the player has entered a valid answer or not
     static int getValidAnswer(Scanner scanner) {
@@ -145,6 +146,8 @@ public class QuizGame {
         return playerAnswer;
     }
 
+
+
     // Method to calculate elapsed time in seconds
     public static long elapsedTimeCalculator(long startTime, long endTime) {
 
@@ -154,16 +157,36 @@ public class QuizGame {
         return elapsedTime;
     }   
 
+
+
     public static int questionIndex=0;
+    
     public static void playQuestions(Question[] questions, Player player, Scanner scanner) {
 
-        long startTime;
-        long endTime;
-        //int questionIndex;
+        
 
         for (Question question : questions) { 
 
             questionIndex++;
+            long startTime = 0;
+            long endTime = 0;
+            
+            if(questionIndex == 1) {
+                    System.out.println("\nPlease press Enter when you are ready to start.");
+                    scanner.nextLine(); // Consume the newline character
+                    scanner.nextLine(); // Wait for the user to press Enter )
+            
+            } else if(questionIndex < totalQuestions){ // If the player has not answered all the questions in this category, then we will ask if he/she is ready for next question{
+                    System.out.println("\nIf you are ready for next question, please press Enter.");
+                    scanner.nextLine(); // Consume the newline character
+                    scanner.nextLine(); // Wait for the user to press Enter )
+
+            } else if (questionIndex == totalQuestions) { // If the player has answered all the questions in this category, then we will inform him/her that this is the last question in this category
+                    System.out.println("\nNext question is your last question\n");
+                    //System.out.println(player.getAnsweringTime());
+                                
+                    }
+            
             question.shuffleAnswers();
 
             System.out.println(question.getQuestionText());
@@ -172,12 +195,16 @@ public class QuizGame {
                 System.out.println((i + 1) + " " + question.getAnswers()[i]);
             }
             startTime = System.nanoTime();
+        
             int playerAnswer = getValidAnswer(scanner);
             endTime = System.nanoTime();
             
+            player.addTotalTime(elapsedTimeCalculator(startTime, endTime));
+            System.out.println("\nYou answered this question in "+ elapsedTimeCalculator(startTime, endTime) +" seconds");
+            player.setAnsweringTime(questionIndex, elapsedTimeCalculator(startTime, endTime));
 
             String selectedAnswer = question.getAnswers()[playerAnswer - 1];
-
+                    
             // If the player answer the question correctly, based on type of player (Begineer or Expert) respective points will be added
             if (question.isCorrect(selectedAnswer)) {
                
@@ -185,11 +212,12 @@ public class QuizGame {
 
                             player.addPoints(player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)));
                             player.setNumberofCorrectAnswers();
-                            player.addTotalTime(elapsedTimeCalculator(startTime, endTime));
+                            /* player.addTotalTime(elapsedTimeCalculator(startTime, endTime));
                             System.out.println("\nYou answered this question in "+ elapsedTimeCalculator(startTime, endTime) +" seconds and therfore you got "+ player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)) +" point(s)!\n");
                             player.setAnsweringTime(questionIndex, elapsedTimeCalculator(startTime, endTime));
-
-                            if(questionIndex < questions.length){ // If the player has not answered all the questions in this category, then we will ask if he/she is ready for next question{
+                             */
+                            System.out.println("Therefore you got "+ player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)) +" point(s)!\n");
+                            /* if(questionIndex < questions.length){ // If the player has not answered all the questions in this category, then we will ask if he/she is ready for next question{
                                 System.out.println("\nIf you are ready for next question, please press Enter.");
                                 scanner.nextLine(); // Consume the newline character
                                 scanner.nextLine(); // Wait for the user to press Enter 
@@ -197,14 +225,15 @@ public class QuizGame {
                                 System.out.println("\nYou have answered all the questions in this category!\n");
                                 //System.out.println(player.getAnsweringTime());
                                 
-                            }
+                            } */
                             
-                // If the player is a Beginner, Here we add 1 point for each correct answer          
+                // If the player is a Beginner, 1 point will be added for each correct answer          
                 } else if(player.getIsExpert() == false){ 
                             
                             player.addPoints(1);
                             player.setNumberofCorrectAnswers();
-                            System.out.println("\nNice! You got one point!\n");
+                            //System.out.println("\nNice! You got one point!\n");
+                            System.out.println("Your answer was correct and you got 1 point!\n");
                         }   
 
             }else {

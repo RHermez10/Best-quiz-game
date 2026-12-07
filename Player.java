@@ -10,6 +10,7 @@ public class Player {
     private long totalTime;
     private ArrayList<Long> answeringTime;
 
+    // Constructor to initialize the player with a name and default values 
     public Player(String name) {
         this.name = name;
         this.points = 0;
@@ -17,6 +18,7 @@ public class Player {
         this.answeringTime = new ArrayList<>();
         this.numberOfCorrectAnswers = 0;
     }
+
 
     public String getName() {
         return name;
@@ -57,7 +59,7 @@ public class Player {
             
         }
     }
-
+    // Method to calculate the score based on elapsed time
      public int scoreCalculator (long elapsedTime){
         
         if (elapsedTime <= 3) {
@@ -66,10 +68,13 @@ public class Player {
                 gainedPoints = 2;
         } else if (elapsedTime <= 15) {
                 gainedPoints = 1;
+        } else { 
+                gainedPoints = 0;   
         }
 
         return gainedPoints;
     }
+
 
     public void addTotalTime(long elapsedTime) {
         totalTime += elapsedTime;
