@@ -36,7 +36,7 @@ public class QuizGame {
 
         Player player = new Player(scanner.nextLine());
 
-        System.out.println("\nWelcome " + player.getName() + "! Choose a category or play all categories.");
+        System.out.println("\nWelcome " + player.getName() + "! Choose a category or play all categories.\n");
         System.out.println("1. Sport");
         System.out.println("2. Geography");
         System.out.println("3. Both categories");
@@ -112,12 +112,16 @@ public class QuizGame {
     
     // Method to display welcome message and instructions
     static void welcomeAndInstructions() {
+
         System.out.println("\nWelcome to the Quiz game!\n");
-        System.out.println("Choose one or both categories.");
-        System.out.println("Each category contains 3 questions.");
-        System.out.println("Each question has 3 alternatives.");
-        System.out.println("Answer by typing 1, 2 or 3.");
-        System.out.println("Collect as many points as possible!\n");
+        System.out.println("In this game two categories of questions will be presented to the player.");
+        System.out.println("The player can choose any or both of them to play. ");
+        System.out.println("Each category has 3 questions and each question has 3 answer options.");
+        System.out.println("The player shall enter 1, 2, or 3 to submit the answer.");
+        System.out.println("The player can choose to play as a Beginner or an Expert.");
+        System.out.println("Based on chosen difficulty, the scoring system will be applied.\n");
+       
+       
     }
 
 

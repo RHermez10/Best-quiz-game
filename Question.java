@@ -8,7 +8,6 @@ public class Question {
     private String[] answers;
     private String correctAnswer;
 
-    // Constructor to initialize the question with category, text, answers, and correct answer
     public Question(Category category, String questionText, String[] answers, String correctAnswer) {
 
         this.category = category; // Sport eller Geografi
