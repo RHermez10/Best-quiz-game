@@ -39,5 +39,15 @@ public class Question {
     public boolean isCorrect(String selectedAnswer) {
         return correctAnswer.equals(selectedAnswer);
     }
+    
+
+
+    public String getCorrectAnswer() {
+
+        return correctAnswer;
+
+    }
+
+
 
 }
