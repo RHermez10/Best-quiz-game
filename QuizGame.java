@@ -68,9 +68,7 @@ public class QuizGame {
                 break;
         }
 
-
         // Switch statement to select category of questions
-        
         switch (chosenCategory) {
 
             case 1:
@@ -102,7 +100,7 @@ public class QuizGame {
         // När spelet är slut visa resultat
         System.out.println("\n|-------------|Game finished|-------------|\n");
         System.out.println(player.getName() + ", from " + totalQuestions + " questions, you have correctly answered to " + player.getNumberOfCorrectAnswers() + " of them ("+ Math.round((double) player.getNumberOfCorrectAnswers() / totalQuestions * 100) + "%). You got " + player.getPoints() + " points.\n");
-        //if (player.getIsExpert()==true) {
+        
 
             System.out.println("You spent " + player.getTotalTime() + " seconds for answering all of those questions.\n");
             System.out.println("Your best answering time was: " + player.getAnsweringTime().stream().filter(time -> time > 0).min(Long::compare).orElse(0L) + " second(s)"); 
@@ -119,7 +117,6 @@ public class QuizGame {
         System.out.println("Each category contains 3 questions.");
         System.out.println("Each question has 3 alternatives.");
         System.out.println("Answer by typing 1, 2 or 3.");
-        //System.out.println("Each correct answer gives 1 point.");
         System.out.println("Collect as many points as possible!\n");
     }
 
@@ -183,7 +180,6 @@ public class QuizGame {
 
             } else if (questionIndex == totalQuestions) { // If the player has answered all the questions in this category, then we will inform him/her that this is the last question in this category
                     System.out.println("\nNext question is your last question\n");
-                    //System.out.println(player.getAnsweringTime());
                                 
                     }
             
@@ -212,27 +208,14 @@ public class QuizGame {
 
                             player.addPoints(player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)));
                             player.setNumberofCorrectAnswers();
-                            /* player.addTotalTime(elapsedTimeCalculator(startTime, endTime));
-                            System.out.println("\nYou answered this question in "+ elapsedTimeCalculator(startTime, endTime) +" seconds and therfore you got "+ player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)) +" point(s)!\n");
-                            player.setAnsweringTime(questionIndex, elapsedTimeCalculator(startTime, endTime));
-                             */
                             System.out.println("Therefore you got "+ player.scoreCalculator(elapsedTimeCalculator(startTime, endTime)) +" point(s)!\n");
-                            /* if(questionIndex < questions.length){ // If the player has not answered all the questions in this category, then we will ask if he/she is ready for next question{
-                                System.out.println("\nIf you are ready for next question, please press Enter.");
-                                scanner.nextLine(); // Consume the newline character
-                                scanner.nextLine(); // Wait for the user to press Enter 
-                            } else {
-                                System.out.println("\nYou have answered all the questions in this category!\n");
-                                //System.out.println(player.getAnsweringTime());
-                                
-                            } */
+                            
                             
                 // If the player is a Beginner, 1 point will be added for each correct answer          
                 } else if(player.getIsExpert() == false){ 
                             
                             player.addPoints(1);
                             player.setNumberofCorrectAnswers();
-                            //System.out.println("\nNice! You got one point!\n");
                             System.out.println("Your answer was correct and you got 1 point!\n");
                         }   
 
@@ -240,11 +223,9 @@ public class QuizGame {
                         System.out.println("\nYour asnwer was wrong! The correct answer was: " + question.getCorrectAnswer()+ "\n");
                     }
         
-
-
         }
 
     }
     
-    }
+}
 
